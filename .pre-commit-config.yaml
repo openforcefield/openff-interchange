@@ -28,11 +28,11 @@ repos:
     - id: nbstripout
       files: ^examples
 - repo: https://github.com/tox-dev/pyproject-fmt
-  rev: v2.31.3
+  rev: v2.31.4
   hooks:
     - id: pyproject-fmt
 - repo: https://github.com/tombi-toml/tombi-pre-commit
-  rev: v1.11.3
+  rev: v1.11.4
   hooks:
     - id: tombi-format
       args: ["--offline"]
