@@ -141,10 +141,13 @@ class MDConfig(_BaseModel):
 
         if "Electrostatics" in interchange.collections:
             electrostatics = interchange["Electrostatics"]
-            if self.coul_method.lower() == "pme":
-                electrostatics.periodic_potential = _PME  # type: ignore[assignment]
+            if self.periodic:
+                if self.coul_method.lower() == "pme":
+                    electrostatics.periodic_potential = _PME  # type: ignore[assignment]
+                else:
+                    electrostatics.periodic_potential = self.coul_method  # type: ignore[assignment]
             else:
-                electrostatics.periodic_potential = self.coul_method  # type: ignore[assignment]
+                electrostatics.nonperiodic_potential = self.coul_method  # type: ignore[assignment]
             electrostatics.cutoff = self.coul_cutoff
 
     def write_mdp_file(self, mdp_file: str = "auto_generated.mdp") -> None:
