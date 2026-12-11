@@ -19,7 +19,6 @@ from openff.interchange.smirnoff import (
     SMIRNOFFvdWCollection,
 )
 from openff.interchange.smirnoff._nonbonded import (
-    _upconvert_vdw_handler,
     library_charge_from_molecule,
 )
 from openff.interchange.warnings import PresetChargesAndVirtualSitesWarning
@@ -498,9 +497,7 @@ class TestMatrixRepresentations:
                 topology=ethanol_top,
             )
         elif handler_name == "vdW":
-            # Ensure this is 0.3 until everything assumes 0.4
-            _upconvert_vdw_handler(sage[handler_name])
-
+            # here we assume it is version 0.4+, not 0.3
             handler = SMIRNOFFvdWCollection.create(
                 parameter_handler=sage[handler_name],
                 topology=ethanol_top,

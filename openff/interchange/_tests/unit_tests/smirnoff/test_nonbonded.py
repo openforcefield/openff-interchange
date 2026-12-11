@@ -11,19 +11,15 @@ from openff.toolkit.typing.engines.smirnoff import (
     LibraryChargeHandler,
     NAGLChargesHandler,
     ToolkitAM1BCCHandler,
-    vdWHandler,
 )
-from openff.toolkit.utils.exceptions import MissingPackageError, SMIRNOFFVersionError
+from openff.toolkit.utils.exceptions import MissingPackageError
 from openff.toolkit.utils.toolkit_registry import ToolkitRegistry, toolkit_registry_manager
 from openff.utilities import skip_if_missing
-from packaging.version import Version
 
 from openff.interchange import Interchange
 from openff.interchange.exceptions import NonIntegralMoleculeChargeError
 from openff.interchange.smirnoff._nonbonded import (
     SMIRNOFFElectrostaticsCollection,
-    _downconvert_vdw_handler,
-    _upconvert_vdw_handler,
 )
 
 
@@ -658,42 +654,6 @@ class TestNAGLChargesIntegration:
         for collection in ("vdW", "Electrostatics"):
             for index, factor in factors.items():
                 assert getattr(interchange[collection], f"scale1{index}") == factor
-
-
-class TestvdWUpDownConversion:
-    def test_upconversion(self):
-        handler = vdWHandler(version=0.3, method="cutoff")
-
-        if handler.version == Version("0.4"):
-            pytest.skip("Don't test upconversion if the toolkit already did it")
-
-        try:
-            _upconvert_vdw_handler(handler)
-        except SMIRNOFFVersionError:
-            pytest.skip("The installed version of the toolkit does not support 0.4")
-
-        assert handler.version == Version("0.4")
-        assert handler.periodic_method == "cutoff"
-        assert handler.nonperiodic_method == "no-cutoff"
-
-    def test_downconversion(self):
-        try:
-            handler = vdWHandler(version=0.4)
-        except SMIRNOFFVersionError:
-            pytest.skip("The installed version of the toolkit does not support 0.4")
-
-        _downconvert_vdw_handler(handler)
-
-        assert handler.version == Version("0.3")
-        assert handler.method == "cutoff"
-
-        # Update when https://github.com/openforcefield/openff-toolkit/issues/1680 is resolved
-        try:
-            assert not hasattr(handler, "nonperiodic_method")
-            assert not hasattr(handler, "periodic_method")
-        except AssertionError:
-            assert not hasattr(handler, "__delete__")
-            pytest.skip("ParameterAttribute.__delete__ not implemented")
 
 
 class TestElectrostatics:
