@@ -1,7 +1,6 @@
 import copy
 import functools
 import logging
-import warnings
 from collections.abc import Iterable
 from typing import Literal, Self
 
@@ -43,7 +42,6 @@ from openff.interchange.models import (
     VirtualSiteKey,
 )
 from openff.interchange.smirnoff._base import SMIRNOFFCollection
-from openff.interchange.warnings import ForceFieldModificationWarning
 
 logger = logging.getLogger(__name__)
 
@@ -66,58 +64,6 @@ def _add_charges(
 ) -> "Quantity":
     """Add two charges together."""
     return Quantity(charge1 + charge2, "elementary_charge")
-
-
-def _upconvert_vdw_handler(vdw_handler: vdWHandler):
-    """Given a vdW with version 0.3 or 0.4, up-convert to 0.4 or short-circuit if already 0.4."""
-    if vdw_handler.version >= Version("0.4"):
-        return
-
-    elif vdw_handler.version == Version("0.3"):
-        warnings.warn(
-            "Automatically up-converting vdWHandler from version 0.3 to 0.4. Consider manually upgrading "
-            "this vdW (or <vdW> section in an OFFXML file) to 0.4 or newer. For more details, "
-            "see https://openforcefield.github.io/standards/standards/smirnoff/#vdw.",
-            ForceFieldModificationWarning,
-        )
-
-        if vdw_handler.method != "cutoff":
-            raise NotImplementedError(
-                "Up-converting vdWHandler with method != 'cutoff' not yet supported.",
-            )
-
-        vdw_handler.version = Version("0.4")
-        vdw_handler.periodic_method = "cutoff"
-        vdw_handler.nonbonded_method = "no-cutoff"
-
-        delattr(vdw_handler, "method")
-
-
-def _downconvert_vdw_handler(vdw_handler: vdWHandler):
-    """Given a vdWHandler with version 0.4, down-convert to 0.3."""
-    if vdw_handler.version == Version("0.3"):
-        return
-
-    elif vdw_handler.version == Version("0.4"):
-        warnings.warn(
-            "Automatically down-converting vdWHandler from version 0.4 to 0.3. In the future, this "
-            "down-conversion will not happen and version 0.3 will not be supported.",
-            ForceFieldModificationWarning,
-        )
-
-        if (vdw_handler.periodic_method != "cutoff") or (vdw_handler.nonperiodic_method != "no-cutoff"):
-            raise NotImplementedError("Down-converting vdWHandler failed.")
-
-        vdw_handler.version = Version("0.3")
-        vdw_handler.method = "cutoff"
-
-        try:
-            delattr(vdw_handler, "periodic_method")
-            delattr(vdw_handler, "nonperiodic_method")
-        except AttributeError:
-            # If they cannot be deleted, just leave them hanging around. Not ideal!
-            # https://github.com/openforcefield/openff-toolkit/issues/1680
-            pass
 
 
 def library_charge_from_molecule(

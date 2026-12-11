@@ -21,7 +21,6 @@ from openff.interchange.smirnoff._gbsa import SMIRNOFFGBSACollection
 from openff.interchange.smirnoff._nonbonded import (
     SMIRNOFFElectrostaticsCollection,
     SMIRNOFFvdWCollection,
-    _upconvert_vdw_handler,
 )
 from openff.interchange.smirnoff._valence import (
     SMIRNOFFAngleCollection,
@@ -384,13 +383,12 @@ def _impropers(interchange, force_field, _topology):
 
 
 def _vdw(interchange: Interchange, force_field: ForceField, topology: Topology):
+    """Fill in the vdW collection. Assumes handler version 0.4."""
     if "vdW" not in force_field.registered_parameter_handlers:
         return
 
     # TODO: This modifies a user-supplied argument in-place, might consider
     # deepcopying it somewhere around `Interchange.from_x`
-
-    _upconvert_vdw_handler(force_field["vdW"])
 
     interchange.collections.update(
         {
