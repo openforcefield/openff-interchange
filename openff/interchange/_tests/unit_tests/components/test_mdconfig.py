@@ -133,7 +133,7 @@ class TestSMIRNOFFDefaults:
         from openff.interchange import Interchange
 
         interchange = Interchange.from_smirnoff(sage, basic_top)
-        get_smirnoff_defaults(periodic=True).apply(interchange)
+        get_smirnoff_defaults(periodic=periodic).apply(interchange)
 
         for attr, value in zip(["cutoff", "switch_width"], [0.9, 0.1]):
             assert getattr(interchange["vdW"], attr).m_as(
@@ -147,6 +147,19 @@ class TestSMIRNOFFDefaults:
             assert interchange["Electrostatics"].periodic_potential == _PME
         else:
             assert interchange["Electrostatics"].nonperiodic_potential == "Coulomb"
+
+    def test_apply_roundtrip_nonperiodic(self, sage, basic_top):
+        from openff.interchange import Interchange
+
+        basic_top.box_vectors = None
+        interchange = Interchange.from_smirnoff(sage, basic_top)
+        config = MDConfig.from_interchange(interchange)
+        assert not config.periodic
+        assert config.coul_method == "Coulomb"
+
+        config.apply(interchange)
+        assert interchange.box is None
+        assert interchange["Electrostatics"].nonperiodic_potential == "Coulomb"
 
 
 class TestIntermolDefaults:
